@@ -29,7 +29,7 @@ function prepare(list){
   p.material=s.includes('nhom duc')?'Nhôm đúc':s.includes('nhom')?'Nhôm':/\babs\b/.test(s)?'Nhựa ABS':'';
   p.dur=spec.match(/Thời gian (?:sử dụng|chiếu sáng|sáng)\s*[:;]?\s*([\d\s–-]+[hH])/i)?.[1]||'';
   p.charge=spec.match(/Thời gian sạc\s*[:;]?\s*([\d\s–-]+[hH])/i)?.[1]||'';
-  p.ip=s.match(/ip\s*\d\d/i)?.[0].toUpperCase()||'';
+  p.ip=s.match(/\bip\s*\d{2}\b/i)?.[0].toUpperCase().replace(/\s/g,'')||'';
   p.size=spec.match(/Kích thước(?: thân đèn| đèn)?\s*[:;]?\s*([0-9][^\n]*)/i)?.[1]?.trim()||'';
   p.panel=spec.match(/(?:Kích thước (?:tấm pin|bảng NLMT)|Bảng điều khiển NLMT)\s*[:;]?\s*([0-9][^\n]*)/i)?.[1]?.trim()||'';
   p.label=p.name.replace(/\s*·\s*Pin .+$/i,'').replace(/ · \d+ (?:×|cm).*/,'');
