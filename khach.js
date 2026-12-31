@@ -30,15 +30,16 @@ function prepare(list){
   p.dur=spec.match(/Thời gian (?:sử dụng|chiếu sáng|sáng)\s*[:;]?\s*([\d\s–-]+[hH])/i)?.[1]||'';
   p.charge=spec.match(/Thời gian sạc\s*[:;]?\s*([\d\s–-]+[hH])/i)?.[1]||'';
   p.ip=s.match(/\bip\s*\d{2}\b/i)?.[0].toUpperCase().replace(/\s/g,'')||'';
+  p.rating=p.ip&&s.includes('lo moi, theo xac nhan cua cua hang')?p.ip+' (lô mới)':p.ip;
   p.size=spec.match(/Kích thước(?: thân đèn| đèn)?\s*[:;]?\s*([0-9][^\n]*)/i)?.[1]?.trim()||'';
   p.panel=spec.match(/(?:Kích thước (?:tấm pin|bảng NLMT)|Bảng điều khiển NLMT)\s*[:;]?\s*([0-9][^\n]*)/i)?.[1]?.trim()||'';
   p.label=p.name.replace(/\s*·\s*Pin .+$/i,'').replace(/ · \d+ (?:×|cm).*/,'');
   p.band=ranges[!p.price?4:p.price<500000?0:p.price<1000000?1:p.price<1500000?2:3];
-  p.brief=p.category==='Trụ cổng'?(p.size||'Trụ cổng'):[p.battery||p.material||shortType(p),p.ip].filter(Boolean).join(' · ');
+  p.brief=p.category==='Trụ cổng'?(p.size||'Trụ cổng'):[p.battery||p.material||shortType(p),p.rating].filter(Boolean).join(' · ');
   p.lookup=fold([title,p.category,p.spec,p.power,p.battery,p.material,p.brief,'đèn năng lượng mặt trời NLMT'].join(' ')).replaceAll('×','x');
   p.flat=keyText(p.lookup);
   byId.set(p.id,p);
-  const k=p.category+'|'+(p.photos[0]??p.id);
+  const k=p.code?signature(p):p.category+'|'+(p.photos[0]??p.id);
   if(!byPhoto.has(k))byPhoto.set(k,[]);
   byPhoto.get(k).push(p);byRow.set(p.id,byPhoto.get(k))
  }
@@ -97,10 +98,23 @@ function filterMenu(draft={...criteria}){
  $('#clean').onclick=()=>filterMenu({});
  $('#apply').onclick=()=>{criteria=draft;closePopup();refresh(true)}
 }
+// Mẫu thay thế cho các liên kết cũ và danh sách khách đã lưu.
+const replacements=new Map(Object.entries({"46b32aa3d7fb":"6dc0ea3050cb","63a8e658e6c1":"080d642c6845","56672d160832":"c52995a99111"}));
+function currentId(id){
+ if(byId.has(id))return id;
+ return replacements.get(id)||id
+}
+function restoreSelections(){
+ chosen={};
+ for(const [old,n] of Object.entries(get('chosen')||{})){
+  const id=currentId(old);
+  if(byId.has(id)&&Number.isInteger(n)&&n>0&&n<=999)chosen[id]=Math.min(999,(chosen[id]||0)+n)
+ }
+ liked=new Set((get('liked')||[]).map(currentId).filter(id=>byId.has(id)))
+}
 async function start(){
- items=(await json('san-pham.json?v=3')).items;prepare(items);
- chosen=Object.fromEntries(Object.entries(get('chosen')||{}).filter(([k,v])=>byId.has(k)&&Number.isInteger(v)&&v>=1&&v<=999));
- liked=new Set((get('liked')||[]).filter(k=>byId.has(k)));
+ items=(await json('san-pham.json?v=nlmt4')).items;prepare(items);
+ restoreSelections();
  loaded=true;refresh();syncHash()
 }
 function card(p){
@@ -131,7 +145,7 @@ function clear(){setFilter('')}
 function browse(smooth=true){$('#store').scrollIntoView({block:'start',behavior:smooth?'smooth':'instant'})}
 function compare(){
  const list=Object.keys(chosen).map(k=>byId.get(k));
- const rows=[['Giá bán',cash],['Dòng đèn',shortType],['Công suất theo mã',p=>p.power],['Dung lượng pin',p=>p.battery],['Thời gian sáng',p=>p.dur],['Thời gian sạc',p=>p.charge],['Kích thước đèn',p=>p.size],['Kích thước tấm pin',p=>p.panel],['Chất liệu',p=>p.material],['Chống nước',p=>p.ip]].filter(([,f])=>list.some(f));
+ const rows=[['Giá bán',cash],['Dòng đèn',shortType],['Công suất theo mã',p=>p.power],['Dung lượng pin',p=>p.battery],['Thời gian sáng',p=>p.dur],['Thời gian sạc',p=>p.charge],['Kích thước đèn',p=>p.size],['Kích thước tấm pin',p=>p.panel],['Chất liệu',p=>p.material],['Chống nước',p=>p.rating]].filter(([,f])=>list.some(f));
  const head=list.map(p=>'<th data-id="'+p.id+'"><button data-do="open">'+picture(p.photos[0],p.name)+esc(p.name)+'</button></th>').join('');
  const body=rows.map(([name,f])=>'<tr><th scope="row">'+name+'</th>'+list.map(p=>'<td>'+esc(f(p)||'—')+'</td>').join('')+'</tr>').join('');
  showDialog('comparison','So sánh đèn',closeBtn+'<div class="drawerTitle"><h2>So sánh đèn</h2><button data-do="backBag">'+ico('left')+'Đã chọn</button></div><div class="tableBox"><table><thead><tr><th>Mẫu đèn</th>'+head+'</tr></thead><tbody>'+body+'</tbody></table></div>')
@@ -147,7 +161,9 @@ function closePopup(){
  current=null
 }
 function syncHash(){
- const p=byId.get(location.hash.replace(/^#mau\//,''));
+ const oldId=location.hash.replace(/^#mau\//,'');
+ const p=byId.get(currentId(oldId));
+ if(p&&oldId!==p.id)history.replaceState(null,'','#mau/'+p.id);
  if(p)detail(p,false);
  else if(pop.open&&current)closePopup()
 }
@@ -160,7 +176,7 @@ function detail(p,route=true){
  current=p;photo=0;
  if(route){const hash='#mau/'+p.id;if(location.hash.startsWith('#mau/'))history.replaceState(null,'',hash);else history.pushState(null,'',hash)}
  const g=byRow.get(p.id);
- const variants=g.length>1?'<div class="versions"><h3>Các phiên bản dùng chung ảnh</h3>'+g.map((x,i)=>'<button class="outline" data-variant="'+x.id+'" aria-pressed="'+(x===p)+'">'+esc(x.name+' · '+cash(x))+'</button>').join('')+'</div>':'';
+ const variants=g.length>1?'<div class="versions"><h3>Các phiên bản</h3>'+g.map((x,i)=>'<button class="outline" data-variant="'+x.id+'" aria-pressed="'+(x===p)+'">'+esc(x.name+' · '+cash(x))+'</button>').join('')+'</div>':'';
  const gallery='<div class="gallery"><div id="large">'+picture(p.photos[0],p.name,'full')+'</div>'+(p.photos.length>1?'<div class="minis">'+p.photos.map((r,i)=>'<button aria-label="Ảnh '+(i+1)+'" data-pic="'+i+'" aria-pressed="'+(!i)+'">'+picture(r)+'</button>').join('')+'</div>':'')+'</div>';
  showDialog('detail',p.name,closeBtn+'<div class="detailbody">'+gallery+'<section class="info"><span class="tag">'+esc(p.category)+'</span><h2>'+esc(p.name)+'</h2>'+(p.code&&!p.name.includes(p.code)?'<p>Mã sản phẩm <b>'+esc(p.code)+'</b></p>':'')+retailPrice(p)+'<div class="productTools" data-id="'+p.id+'"><button class="dark" data-do="add">'+ico(chosen[p.id]?'check':'bag')+(chosen[p.id]?'Đã chọn · Bỏ chọn':'Chọn mẫu')+'</button>'+heart(p)+'<button class="outline" aria-label="Sao chép liên kết" data-do="link">'+ico('share')+'</button></div>'+callLink+variants+describe(p)+(p.spec?'<h3>Thông số sản phẩm</h3><p class="spec">'+esc(p.spec)+'</p>':'')+(p.reference?'<p>Ảnh tham khảo. Vui lòng xác nhận lại mã khi chọn mẫu.</p>':'')+
  '</section></div><div class="step"><button data-step="-1">'+ico('left')+'Mẫu trước</button><button data-step="1">Mẫu tiếp'+ico('right')+'</button>'+chatLink+'</div>');
