@@ -515,3 +515,7 @@ header .like[aria-pressed=true] svg{fill:#ffba37}
  .identity .wordmark small{font-size:8.4px}
  .identity .wordmark strong{font-size:18px}
 }
+.detail .info .intro{margin:18px 0 0}
+.detail .info .intro h3{margin:0 0 6px}
+.detail .info .intro p{margin:6px 0;color:#32465d;line-height:1.65;white-space:pre-line}
+.detail .info .intro p+p{font-size:13px;margin-top:10px;border-left:3px solid #ffb62b;border-radius:0 6px 6px 0;background:#fff7e5;color:#483618;padding:8px 11px}

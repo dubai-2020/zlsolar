@@ -98,7 +98,7 @@ function filterMenu(draft={...criteria}){
  $('#apply').onclick=()=>{criteria=draft;closePopup();refresh(true)}
 }
 async function start(){
- items=(await json('san-pham.json')).items;prepare(items);
+ items=(await json('san-pham.json?v=3')).items;prepare(items);
  chosen=Object.fromEntries(Object.entries(get('chosen')||{}).filter(([k,v])=>byId.has(k)&&Number.isInteger(v)&&v>=1&&v<=999));
  liked=new Set((get('liked')||[]).filter(k=>byId.has(k)));
  loaded=true;refresh();syncHash()
@@ -151,13 +151,18 @@ function syncHash(){
  if(p)detail(p,false);
  else if(pop.open&&current)closePopup()
 }
+function describe(p){
+ const paragraphs=(p.description||'').trim().split(/\n\s*\n/).filter(Boolean);
+ if(!paragraphs.length)return '';
+ return '<section class="intro"><h3>Điểm nổi bật</h3>'+paragraphs.map(s=>'<p>'+esc(s)+'</p>').join('')+'</section>'
+}
 function detail(p,route=true){
  current=p;photo=0;
  if(route){const hash='#mau/'+p.id;if(location.hash.startsWith('#mau/'))history.replaceState(null,'',hash);else history.pushState(null,'',hash)}
  const g=byRow.get(p.id);
  const variants=g.length>1?'<div class="versions"><h3>Các phiên bản dùng chung ảnh</h3>'+g.map((x,i)=>'<button class="outline" data-variant="'+x.id+'" aria-pressed="'+(x===p)+'">'+esc(x.name+' · '+cash(x))+'</button>').join('')+'</div>':'';
  const gallery='<div class="gallery"><div id="large">'+picture(p.photos[0],p.name,'full')+'</div>'+(p.photos.length>1?'<div class="minis">'+p.photos.map((r,i)=>'<button aria-label="Ảnh '+(i+1)+'" data-pic="'+i+'" aria-pressed="'+(!i)+'">'+picture(r)+'</button>').join('')+'</div>':'')+'</div>';
- showDialog('detail',p.name,closeBtn+'<div class="detailbody">'+gallery+'<section class="info"><span class="tag">'+esc(p.category)+'</span><h2>'+esc(p.name)+'</h2>'+(p.code&&!p.name.includes(p.code)?'<p>Mã sản phẩm <b>'+esc(p.code)+'</b></p>':'')+retailPrice(p)+'<div class="productTools" data-id="'+p.id+'"><button class="dark" data-do="add">'+ico(chosen[p.id]?'check':'bag')+(chosen[p.id]?'Đã chọn · Bỏ chọn':'Chọn mẫu')+'</button>'+heart(p)+'<button class="outline" aria-label="Sao chép liên kết" data-do="link">'+ico('share')+'</button></div>'+callLink+variants+(p.spec?'<h3>Thông số sản phẩm</h3><p class="spec">'+esc(p.spec)+'</p>':'')+(p.reference?'<p>Ảnh tham khảo. Vui lòng xác nhận lại mã khi chọn mẫu.</p>':'')+
+ showDialog('detail',p.name,closeBtn+'<div class="detailbody">'+gallery+'<section class="info"><span class="tag">'+esc(p.category)+'</span><h2>'+esc(p.name)+'</h2>'+(p.code&&!p.name.includes(p.code)?'<p>Mã sản phẩm <b>'+esc(p.code)+'</b></p>':'')+retailPrice(p)+'<div class="productTools" data-id="'+p.id+'"><button class="dark" data-do="add">'+ico(chosen[p.id]?'check':'bag')+(chosen[p.id]?'Đã chọn · Bỏ chọn':'Chọn mẫu')+'</button>'+heart(p)+'<button class="outline" aria-label="Sao chép liên kết" data-do="link">'+ico('share')+'</button></div>'+callLink+variants+describe(p)+(p.spec?'<h3>Thông số sản phẩm</h3><p class="spec">'+esc(p.spec)+'</p>':'')+(p.reference?'<p>Ảnh tham khảo. Vui lòng xác nhận lại mã khi chọn mẫu.</p>':'')+
  '</section></div><div class="step"><button data-step="-1">'+ico('left')+'Mẫu trước</button><button data-step="1">Mẫu tiếp'+ico('right')+'</button>'+chatLink+'</div>');
 }
 function showPhoto(i){photo=i;const large=$('#large');dropImages(large);large.innerHTML=picture(current.photos[i],current.name,'full');hydrate(large);pop.querySelectorAll('[data-pic]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.pic===i)))}
