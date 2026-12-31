@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0e2139">
+<title>TỔNG KHO ĐÈN NLMT ZLSOLAR</title>
+<meta name="description" content="Xem đèn pha, đèn liền thể, đèn bàn chải, đèn UFO và trụ cổng năng lượng mặt trời. So sánh dung lượng pin, thông số và giá từng mẫu.">
+<meta property="og:title" content="TỔNG KHO ĐÈN NLMT ZLSOLAR · Đèn năng lượng mặt trời">
+<meta property="og:image" content="https://dubai-2020.github.io/zlsolar/chieu-toi.webp">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; img-src 'self' blob:; script-src 'self'; connect-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'">
+<link rel="icon" href="bieu-tuong.svg">
+<link rel="preload" href="chieu-toi.webp" as="image" fetchpriority="high">
+<link rel="preload" href="san-pham.json" as="fetch" crossorigin>
+<link rel="preload" href="anh.json" as="fetch" crossorigin>
+<link rel="stylesheet" href="style.css">
+<script defer src="chung.js"></script><script defer src="khach.js"></script>
+</head>
+<body class="shop">
+<header><div class="wrap topbar">
+<div class="identity">
+<a class="brand" href="./"><img src="bieu-tuong.svg" width="43" height="43" alt=""><span class="wordmark"><small>TỔNG KHO ĐÈN NLMT</small> <strong>ZL<em>SOLAR</em></strong></span></a>
+<a class="call" href="tel:0842270001" aria-label="Gọi Hotline 0842 270 001"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9" aria-hidden="true"><path d="M5 3h3l2 5-2.6 2.2a15.4 15.4 0 0 0 6.4 6.4L16 14l5 2v3c0 1-1 2-2 2C10 20.6 3.4 14 3 5c0-1 1-2 2-2Z"/></svg><span><b>Hotline</b> 0842 270 001</span></a>
+</div>
+<div class="lookup"><label class="search"><i data-ico="search"></i><input id="search" aria-label="Tìm đèn" type="search" placeholder="Tìm đèn, mã, công suất…" autocomplete="off"></label><button class="outline" id="filters" aria-haspopup="dialog"><i data-ico="filter"></i>Bộ lọc<b id="applied" hidden></b></button></div>
+<div class="right"><button id="like" aria-label="Yêu thích" class="like" aria-pressed="false"><i data-ico="heart"></i><span>Yêu thích</span><b id="saved" hidden></b></button><button class="dark" id="bag"><i data-ico="bag"></i>Đã chọn<b id="count">0</b></button></div>
+</div></header>
+<a class="chat-link" href="https://zalo.me/0842270001" target="_blank" rel="noopener noreferrer" aria-label="Chat Zalo với TỔNG KHO ĐÈN NLMT ZLSOLAR qua số 0842 270 001" title="Chat Zalo · 0842 270 001"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M21.5 11.3c0 4.8-4.2 8.5-9.5 8.5-1.5 0-2.9-.3-4.2-.8L2.5 21l1.7-4.8a7.8 7.8 0 0 1-1.7-4.9c0-4.8 4.2-8.5 9.5-8.5s9.5 3.7 9.5 8.5Z"/><path stroke-linecap="round" stroke-width="2.4" d="M8 11.5h.01M12 11.5h.01M16 11.5h.01"/></svg><span><span>Chat </span>Zalo</span></a>
+<main class="wrap">
+<section class="banner" id="banner"><div><p><i data-ico="sun"></i> Chiếu sáng ngoài trời</p><h1>Đèn năng lượng<br><span>mặt trời</span></h1><button id="explore">Chọn mẫu đèn<i data-ico="down"></i></button></div></section>
+<nav id="types" aria-label="Danh mục đèn"></nav>
+<section id="store">
+<div class="toolsRow">
+<div class="desktopFilters" id="selects"></div>
+<div class="resultCount" aria-live="polite" id="total"></div>
+<div class="actions">
+<label class="sort"><i data-ico="sort"></i><span id="orderLabel">Gợi ý</span><i data-ico="chevron"></i><select id="order" aria-label="Sắp xếp đèn"><option>Gợi ý</option><option>Giá tăng dần</option><option>Giá giảm dần</option><option>Mã A – Z</option><option>Mới cập nhật</option></select></label>
+<div class="layout"><button id="grid" aria-label="Dạng lưới" aria-pressed="true"><i data-ico="grid"></i></button><button id="list" aria-label="Dạng danh sách" aria-pressed="false"><i data-ico="list"></i></button></div>
+</div></div>
+<div class="chips" id="active" hidden></div>
+<div id="status" role="status">Đang tải đèn…</div>
+<div id="items" class="grid"></div><div id="next"></div>
+</section>
+<footer><a class="brand" href="./"><img loading="lazy" width="30" height="30" alt="" src="bieu-tuong.svg"><span class="wordmark"><small>TỔNG KHO ĐÈN NLMT</small> <strong>ZL<em>SOLAR</em></strong></span></a><button id="toTop">Lên đầu <i data-ico="up"></i></button></footer>
+</main>
+<dialog id="popup" aria-label="Thông tin đèn"></dialog><div id="toast" role="status" hidden></div>
+<noscript>Hãy bật JavaScript để xem đèn năng lượng mặt trời.</noscript>
+</body></html>

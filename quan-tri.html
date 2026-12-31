@@ -1,0 +1,27 @@
+<!doctype html><html lang="vi"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; img-src 'self' blob:; script-src 'self'; connect-src 'self' https://api.github.com; font-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Quản trị · TỔNG KHO ĐÈN NLMT ZLSOLAR</title><link rel="icon" href="bieu-tuong.svg"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="admin.css">
+<script defer src="chung.js"></script><script defer src="quan-tri.js"></script></head>
+<body>
+<header><div class="topbar wrap"><a class="brand" href="./"><img src="bieu-tuong.svg" width="40" alt=""><span class="wordmark"><small>TỔNG KHO ĐÈN NLMT</small> <strong>ZL<em>SOLAR</em></strong></span></a><a href="./" target="_blank" rel="noopener">Xem cửa hàng ↗</a><button id="exit" hidden>Đăng xuất</button></div></header>
+<main class="wrap">
+<section id="gate"><div class="lock"><i data-ico="lock"></i></div><h1>Quản trị sản phẩm</h1>
+<p>Chỉ người có quyền ghi vào <b>dubai-2020/zlsolar</b> trên GitHub mới có thể cập nhật cửa hàng.</p>
+<form id="login" autocomplete="off">
+<label>Mã truy cập GitHub dành riêng cho cửa hàng<input type="password" id="token" required autocomplete="off" placeholder="github_pat_…" spellcheck="false"></label>
+<small>Chỉ dùng mã có phạm vi giới hạn. Trang chỉ gửi mã đến GitHub và giữ trong bộ nhớ cho tới khi tải lại hoặc đăng xuất.</small>
+<p role="alert" class="error" id="error"></p><button class="dark">Mở trang quản trị</button></form>
+<details><summary>Hướng dẫn tạo mã lần đầu</summary>
+<ol><li>Đăng nhập GitHub bằng tài khoản sở hữu cửa hàng. <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener noreferrer">Tạo fine-grained token ↗</a>.</li>
+<li>Đặt tên và hạn sử dụng. Chọn <b>Only select repositories</b> và chỉ chọn <b>zlsolar</b>.</li>
+<li>Trong <b>Permissions</b>, chọn <b>Contents → Read and write</b>. Giữ nguyên các quyền còn lại.</li>
+<li>Chọn <b>Generate token</b>, lưu trong trình quản lý mật khẩu, rồi nhập vào ô trên. Không gửi mã cho người khác.</li></ol></details></section>
+<section id="manager" hidden><div class="bar"><div><h2>Sản phẩm cửa hàng</h2><p id="total"></p></div><button id="create" class="dark"><i data-ico="plus"></i>Thêm sản phẩm</button></div>
+<div class="tools"><label class="search"><i data-ico="search"></i><input id="query" type="search" placeholder="Tìm sản phẩm, mã, thông số…"></label>
+<select id="category" aria-label="Lọc danh mục"></select><select id="rates" aria-label="Lọc giá"><option>Tất cả giá</option><option>Đã có giá</option><option>Chưa đặt giá</option></select></div>
+<p class="hint">Mỗi dòng là một phiên bản. Mỗi phiên bản có ảnh và giá bán riêng. Tất cả nội dung được lưu đều công khai trên GitHub.</p>
+<div id="results"></div><div class="bar pages"><button id="prev" class="outline">Trang trước</button><span id="page"></span><button id="nextPage" class="outline">Trang sau</button></div>
+</section></main>
+<dialog id="editor" aria-label="Thông tin sản phẩm"></dialog><div id="toast" role="status" hidden></div></body></html>
